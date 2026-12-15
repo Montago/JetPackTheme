@@ -29,16 +29,77 @@ public enum HourFormat
 }
 
 /// <summary>
+/// The time zone a clock shows: Local (the computer's), Utc, or a city. Each city stands for its IANA
+/// time zone (NewYork is America/New_York), with summer time where the zone has it.
+/// </summary>
+public enum ClockTimeZone
+{
+    Local,
+    Utc,
+    Honolulu,
+    Anchorage,
+    LosAngeles,
+    Vancouver,
+    Denver,
+    Phoenix,
+    Chicago,
+    MexicoCity,
+    NewYork,
+    Toronto,
+    Halifax,
+    SaoPaulo,
+    BuenosAires,
+    Reykjavik,
+    London,
+    Dublin,
+    Lisbon,
+    Paris,
+    Amsterdam,
+    Berlin,
+    Copenhagen,
+    Oslo,
+    Stockholm,
+    Madrid,
+    Rome,
+    Warsaw,
+    Helsinki,
+    Athens,
+    Istanbul,
+    Moscow,
+    Cairo,
+    Lagos,
+    Johannesburg,
+    Nairobi,
+    Dubai,
+    Karachi,
+    Kolkata,
+    Bangkok,
+    Jakarta,
+    Singapore,
+    HongKong,
+    Shanghai,
+    Seoul,
+    Tokyo,
+    Perth,
+    Adelaide,
+    Brisbane,
+    Sydney,
+    Auckland,
+}
+
+/// <summary>
 /// Base of the clocks: shows <see cref="Time"/>, which follows the computer's clock while
-/// <see cref="IsRunning"/> is true. Set IsRunning to false to show a time of your own.
+/// <see cref="IsRunning"/> is true, in <see cref="TimeZone"/>. Set IsRunning to false to show a time of your own.
 /// </summary>
 public abstract class ClockBase : Control
 {
     private DispatcherTimer? timer;
     private bool rendering;
+    private TimeZoneInfo? zone;
 
     protected ClockBase()
     {
+        SetValue(TimeZoneNamePropertyKey, NameOf(ClockTimeZone.Local));
         SetCurrentValue(TimeProperty, DateTime.Now);
         Loaded += (_, _) => UpdateTicking();
         Unloaded += (_, _) => StopTicking();
@@ -65,6 +126,148 @@ public abstract class ClockBase : Control
         get => (bool)GetValue(IsRunningProperty);
         set => SetValue(IsRunningProperty, value);
     }
+
+    public static readonly DependencyProperty TimeZoneProperty = DependencyProperty.Register(
+        nameof(TimeZone), typeof(ClockTimeZone), typeof(ClockBase), new PropertyMetadata(ClockTimeZone.Local, (d, _) => ((ClockBase)d).OnTimeZoneChanged()));
+
+    /// <summary>The time zone of the running clock: Local (the default), Utc or a city.</summary>
+    public ClockTimeZone TimeZone
+    {
+        get => (ClockTimeZone)GetValue(TimeZoneProperty);
+        set => SetValue(TimeZoneProperty, value);
+    }
+
+    public static readonly DependencyProperty TimeOffsetProperty = DependencyProperty.Register(
+        nameof(TimeOffset), typeof(double?), typeof(ClockBase), new PropertyMetadata(null, (d, _) => ((ClockBase)d).OnTimeZoneChanged()));
+
+    /// <summary>
+    /// Hours from UTC (2, -5, 5.5) for the running clock, without summer time. When set it wins over
+    /// <see cref="TimeZone"/>, and the name reads "UTC+2".
+    /// </summary>
+    public double? TimeOffset
+    {
+        get => (double?)GetValue(TimeOffsetProperty);
+        set => SetValue(TimeOffsetProperty, value);
+    }
+
+    private static readonly DependencyPropertyKey TimeZoneNamePropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(TimeZoneName), typeof(string), typeof(ClockBase), new PropertyMetadata(string.Empty));
+
+    public static readonly DependencyProperty TimeZoneNameProperty = TimeZoneNamePropertyKey.DependencyProperty;
+
+    /// <summary>The name of <see cref="TimeZone"/> as IANA writes it, with spaces ("Europe/Copenhagen", "America/New York", "UTC"), or of <see cref="TimeOffset"/> ("UTC+2", "UTC-5", "UTC+5:30").</summary>
+    public string TimeZoneName => (string)GetValue(TimeZoneNameProperty);
+
+    /// <summary>The IANA id of a city or Utc; null for Local.</summary>
+    public static string? IanaId(ClockTimeZone zone) => zone switch
+    {
+        ClockTimeZone.Utc => "UTC",
+        ClockTimeZone.Honolulu => "Pacific/Honolulu",
+        ClockTimeZone.Anchorage => "America/Anchorage",
+        ClockTimeZone.LosAngeles => "America/Los_Angeles",
+        ClockTimeZone.Vancouver => "America/Vancouver",
+        ClockTimeZone.Denver => "America/Denver",
+        ClockTimeZone.Phoenix => "America/Phoenix",
+        ClockTimeZone.Chicago => "America/Chicago",
+        ClockTimeZone.MexicoCity => "America/Mexico_City",
+        ClockTimeZone.NewYork => "America/New_York",
+        ClockTimeZone.Toronto => "America/Toronto",
+        ClockTimeZone.Halifax => "America/Halifax",
+        ClockTimeZone.SaoPaulo => "America/Sao_Paulo",
+        ClockTimeZone.BuenosAires => "America/Argentina/Buenos_Aires",
+        ClockTimeZone.Reykjavik => "Atlantic/Reykjavik",
+        ClockTimeZone.London => "Europe/London",
+        ClockTimeZone.Dublin => "Europe/Dublin",
+        ClockTimeZone.Lisbon => "Europe/Lisbon",
+        ClockTimeZone.Paris => "Europe/Paris",
+        ClockTimeZone.Amsterdam => "Europe/Amsterdam",
+        ClockTimeZone.Berlin => "Europe/Berlin",
+        ClockTimeZone.Copenhagen => "Europe/Copenhagen",
+        ClockTimeZone.Oslo => "Europe/Oslo",
+        ClockTimeZone.Stockholm => "Europe/Stockholm",
+        ClockTimeZone.Madrid => "Europe/Madrid",
+        ClockTimeZone.Rome => "Europe/Rome",
+        ClockTimeZone.Warsaw => "Europe/Warsaw",
+        ClockTimeZone.Helsinki => "Europe/Helsinki",
+        ClockTimeZone.Athens => "Europe/Athens",
+        ClockTimeZone.Istanbul => "Europe/Istanbul",
+        ClockTimeZone.Moscow => "Europe/Moscow",
+        ClockTimeZone.Cairo => "Africa/Cairo",
+        ClockTimeZone.Lagos => "Africa/Lagos",
+        ClockTimeZone.Johannesburg => "Africa/Johannesburg",
+        ClockTimeZone.Nairobi => "Africa/Nairobi",
+        ClockTimeZone.Dubai => "Asia/Dubai",
+        ClockTimeZone.Karachi => "Asia/Karachi",
+        ClockTimeZone.Kolkata => "Asia/Kolkata",
+        ClockTimeZone.Bangkok => "Asia/Bangkok",
+        ClockTimeZone.Jakarta => "Asia/Jakarta",
+        ClockTimeZone.Singapore => "Asia/Singapore",
+        ClockTimeZone.HongKong => "Asia/Hong_Kong",
+        ClockTimeZone.Shanghai => "Asia/Shanghai",
+        ClockTimeZone.Seoul => "Asia/Seoul",
+        ClockTimeZone.Tokyo => "Asia/Tokyo",
+        ClockTimeZone.Perth => "Australia/Perth",
+        ClockTimeZone.Adelaide => "Australia/Adelaide",
+        ClockTimeZone.Brisbane => "Australia/Brisbane",
+        ClockTimeZone.Sydney => "Australia/Sydney",
+        ClockTimeZone.Auckland => "Pacific/Auckland",
+        _ => null,
+    };
+
+    private void OnTimeZoneChanged()
+    {
+        zone = null;
+        if (IanaId(TimeZone) is { } id && TimeZone != ClockTimeZone.Utc)
+        {
+            if (TimeZoneInfo.TryFindSystemTimeZoneById(id, out var found)
+                || (TimeZoneInfo.TryConvertIanaIdToWindowsId(id, out var windowsId) && TimeZoneInfo.TryFindSystemTimeZoneById(windowsId, out found)))
+            {
+                zone = found;
+            }
+        }
+        SetValue(TimeZoneNamePropertyKey, TimeOffset is { } hours ? OffsetName(hours) : NameOf(TimeZone));
+        OnSettingChanged();
+    }
+
+    private static string NameOf(ClockTimeZone timeZone)
+    {
+        if (timeZone == ClockTimeZone.Utc)
+        {
+            return "UTC";
+        }
+        var id = IanaId(timeZone);
+        if (id == null)
+        {
+            var local = TimeZoneInfo.Local;
+            // the region picks the city a Windows zone stands for (Romance Standard Time is Europe/Copenhagen in Denmark, not Paris)
+            id = local.HasIanaId ? local.Id
+                : TimeZoneInfo.TryConvertWindowsIdToIanaId(local.Id, RegionInfo.CurrentRegion.TwoLetterISORegionName, out var iana) ? iana
+                : TimeZoneInfo.TryConvertWindowsIdToIanaId(local.Id, out iana) ? iana
+                : local.StandardName;
+        }
+        return id.Replace('_', ' ');
+    }
+
+    private static string OffsetName(double hours)
+    {
+        var minutes = (int)Math.Round(Math.Abs(hours) * 60);
+        if (minutes == 0)
+        {
+            return "UTC";
+        }
+        var text = (hours < 0 ? "UTC-" : "UTC+") + (minutes / 60).ToString(CultureInfo.InvariantCulture);
+        return minutes % 60 == 0 ? text : text + ":" + (minutes % 60).ToString("00", CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>The current time in <see cref="TimeOffset"/> or <see cref="TimeZone"/>.</summary>
+    protected DateTime Now => TimeOffset is { } hours
+        ? DateTime.SpecifyKind(DateTime.UtcNow.AddHours(hours), DateTimeKind.Unspecified)
+        : TimeZone switch
+    {
+        ClockTimeZone.Local => DateTime.Now,
+        ClockTimeZone.Utc => DateTime.UtcNow,
+        _ => zone != null ? TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, zone) : DateTime.Now,
+    };
 
     /// <summary>True when the clock needs a new picture every frame rather than every half second.</summary>
     protected virtual bool NeedsFrames => false;
@@ -96,7 +299,7 @@ public abstract class ClockBase : Control
         }
     }
 
-    private void Redraw() => Draw(IsRunning ? DateTime.Now : Time);
+    private void Redraw() => Draw(IsRunning ? Now : Time);
 
     private void UpdateTicking()
     {
@@ -129,11 +332,11 @@ public abstract class ClockBase : Control
         timer = null;
     }
 
-    private void OnRendering(object? sender, EventArgs e) => Show(DateTime.Now);
+    private void OnRendering(object? sender, EventArgs e) => Show(Now);
 
     private void Step()
     {
-        var now = DateTime.Now;
+        var now = Now;
         Show(now);
         if (timer != null)
         {
@@ -296,7 +499,8 @@ public class AnalogClock : ClockBase
 
 /// <summary>
 /// A digital clock: seven-segment digits on a dark screen in a raised case, the seconds and the
-/// blinking colon in the accent highlight, and the date underneath.
+/// blinking colon in the accent highlight, and the date underneath. Under the screen the case shows
+/// <see cref="Caption"/> on the left and, with <see cref="ShowTimeZone"/>, the time zone's name on the right.
 /// </summary>
 [TemplatePart(Name = PartDigits, Type = typeof(Canvas))]
 [TemplatePart(Name = PartDate, Type = typeof(TextBlock))]
@@ -369,11 +573,21 @@ public class DigitalClock : ClockBase
     public static readonly DependencyProperty CaptionProperty = DependencyProperty.Register(
         nameof(Caption), typeof(string), typeof(DigitalClock), new PropertyMetadata(string.Empty));
 
-    /// <summary>Text on the case under the screen; the strip is left out when empty.</summary>
+    /// <summary>Text on the case under the screen, on the left; the strip is left out when it is empty and ShowTimeZone is false.</summary>
     public string Caption
     {
         get => (string)GetValue(CaptionProperty);
         set => SetValue(CaptionProperty, value);
+    }
+
+    public static readonly DependencyProperty ShowTimeZoneProperty = DependencyProperty.Register(
+        nameof(ShowTimeZone), typeof(bool), typeof(DigitalClock), new PropertyMetadata(false));
+
+    /// <summary>Shows <see cref="ClockBase.TimeZoneName"/> on the case, on the right under the screen.</summary>
+    public bool ShowTimeZone
+    {
+        get => (bool)GetValue(ShowTimeZoneProperty);
+        set => SetValue(ShowTimeZoneProperty, value);
     }
 
     public override void OnApplyTemplate()

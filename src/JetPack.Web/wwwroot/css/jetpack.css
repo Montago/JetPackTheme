@@ -3230,7 +3230,10 @@ Load this file before Tailwind: the first @layer statement fixes the order of th
   .jp-digital-clock__colon.is-dim { opacity: 0.15; }
   .jp-digital-clock__info { display: flex; justify-content: space-between; gap: 8px; min-height: 13px; margin-top: 5px; color: rgb(255 255 255 / 0.8); }
   .jp-digital-clock__am-pm { color: var(--jp-accent-highlight); }
-  .jp-digital-clock__caption { margin: 5px 4px 0; color: var(--jp-control-foreground); font-size: 10px; }
+  .jp-digital-clock__caption { display: flex; justify-content: space-between; gap: 8px; margin: 5px 4px 0; color: var(--jp-control-foreground); font-size: 10px; }
+  .jp-digital-clock__caption[hidden] { display: none; }
+  .jp-digital-clock__caption > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .jp-digital-clock__time-zone { flex: none; }
 }
 
 /* Values that are not in the WPF dictionaries; unlayered so they beat the accent blocks */

@@ -807,8 +807,8 @@
 
         <ContentControl Style="{StaticResource Demo.Sample}" Tag="digitalclock">
             <StackPanel Orientation="Horizontal" d:Demo.Spacing="20">
-                <jp:DigitalClock Caption="JetPack" IsRunning="False" Time="2026-10-27T10:09:36" />
-                <jp:DigitalClock HourFormat="TwelveHour" ShowSeconds="False" IsRunning="False" Time="2026-10-27T22:45:00" VerticalAlignment="Top" />
+                <jp:DigitalClock Caption="JetPack" TimeZone="Copenhagen" ShowTimeZone="True" IsRunning="False" Time="2026-10-27T10:09:36" />
+                <jp:DigitalClock HourFormat="TwelveHour" ShowSeconds="False" TimeZone="NewYork" ShowTimeZone="True" IsRunning="False" Time="2026-10-27T22:45:00" VerticalAlignment="Top" />
             </StackPanel>
         </ContentControl>
 

@@ -57,11 +57,9 @@
 
                 <HeaderedContentControl Style="{StaticResource Demo.Column}" Header="AnalogClock · DigitalClock" Tag="jp:AnalogClock · jp:DigitalClock">
                     <StackPanel d:Demo.Spacing="16" HorizontalAlignment="Center">
-                        <StackPanel Orientation="Horizontal" d:Demo.Spacing="16" HorizontalAlignment="Center">
-                            <jp:AnalogClock Caption="JETPACK" />
-                            <jp:AnalogClock Style="{StaticResource JetPack.Styles.AnalogClock.Light}" SecondHandMode="Sweep" Width="100" Height="100" VerticalAlignment="Bottom" />
-                        </StackPanel>
-                        <jp:DigitalClock Caption="JetPack" HorizontalAlignment="Center" />
+                        <jp:AnalogClock Caption="JETPACK" />
+                        <jp:AnalogClock Style="{StaticResource JetPack.Styles.AnalogClock.Light}" SecondHandMode="Sweep" Width="100" Height="100" Margin="5" />
+                        <jp:DigitalClock Caption="JetPack" ShowTimeZone="True" HorizontalAlignment="Center" />
                     </StackPanel>
                 </HeaderedContentControl>
 

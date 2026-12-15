@@ -26,7 +26,7 @@ sets up controls added later.
                     .jp-auto-suggest-box, .jp-search-combo-box, .jp-color-picker, .jp-grid-splitter,
                     .jp-scroll-viewer--thin, .jp-hamburger-menu, .jp-menu, canvas.jp-vignette,
                     .jp-analog-clock, .jp-digital-clock
-  Clocks            data-is-running="false" + data-time, data-second-hand-mode, data-hour-format (see clocks)
+  Clocks            data-is-running="false" + data-time, data-time-zone, data-second-hand-mode, data-hour-format (see clocks)
   DataGrid          table.jp-data-grid: header click sorts (Shift adds a column), header edge resizes;
                     data-jp-sort="false", data-jp-resize="false", data-sort-value on a cell
   tr[data-href]     a data grid row that opens a page when clicked
@@ -3206,7 +3206,9 @@ also raise "jp-change" with the new value in event.detail. A data grid raises "j
   (AnalogClock.cs / DigitalClock in Clocks.cs). The attributes are read on every frame, so a page can
   change them: data-is-running="false" with data-time="2026-10-27T10:09:36" (or "10:09:36") stops the
   clock at that time; data-second-hand-mode="StopToGo" | "Sweep" | "Tick", data-show-second-hand="false";
-  data-hour-format="TwelveHour", data-show-seconds="false", data-show-date="false", data-jp-date-format.
+  data-hour-format="TwelveHour", data-show-seconds="false", data-show-date="false", data-jp-date-format;
+  data-time-zone="Asia/Tokyo" (any IANA id, or "UTC"; the browser's zone when missing) or data-time-offset="2"
+  (hours from UTC, wins) for the running clock; data-show-time-zone="true" shows its name on the digital clock's case.
   */
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -3221,8 +3223,53 @@ also raise "jp-change" with the new value in event.detail. A data grid raises "j
     return el;
   }
 
+  const zoneFormats = new Map();
+  function zoneFormat(zone) {
+    if (!zoneFormats.has(zone)) {
+      let f = null;
+      try {
+        f = new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric',
+          hour: 'numeric', minute: 'numeric', second: 'numeric' });
+      } catch { /* an unknown zone: the browser's time */ }
+      zoneFormats.set(zone, f);
+    }
+    return zoneFormats.get(zone);
+  }
+
+  /* the wall time in data-time-zone, as a Date whose local fields (getHours ...) hold it */
+  function timeOffset(el) {
+    const hours = parseFloat(el.dataset.timeOffset ?? '');
+    return Number.isFinite(hours) ? hours : null;
+  }
+
+  function zoneNow(el) {
+    const now = new Date();
+    const hours = timeOffset(el);
+    if (hours != null) {
+      const d = new Date(now.getTime() + hours * 3600000);
+      return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds(), d.getUTCMilliseconds());
+    }
+    const f = el.dataset.timeZone && zoneFormat(el.dataset.timeZone);
+    if (!f) return now;
+    const p = {};
+    for (const part of f.formatToParts(now)) p[part.type] = Number(part.value);
+    return new Date(p.year, p.month - 1, p.day, p.hour, p.minute, p.second, now.getMilliseconds());
+  }
+
+  function zoneName(el) {
+    const hours = timeOffset(el);
+    if (hours != null) {
+      const minutes = Math.round(Math.abs(hours) * 60);
+      if (minutes === 0) return 'UTC';
+      return (hours < 0 ? 'UTC-' : 'UTC+') + Math.floor(minutes / 60) + (minutes % 60 ? ':' + String(minutes % 60).padStart(2, '0') : '');
+    }
+    const zone = (el.dataset.timeZone && zoneFormat(el.dataset.timeZone) ? el.dataset.timeZone : '')
+      || Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    return zone.toUpperCase() === 'UTC' ? 'UTC' : zone.replace(/_/g, ' ');
+  }
+
   function clockTime(el) {
-    if (el.dataset.isRunning !== 'false') return new Date();
+    if (el.dataset.isRunning !== 'false') return zoneNow(el);
     const t = el.dataset.time || '';
     const d = /^\d{1,2}:\d{2}/.test(t) ? new Date(`${new Date().toDateString()} ${t}`) : new Date(t);
     return Number.isNaN(d.getTime()) ? new Date() : d;
@@ -3340,11 +3387,13 @@ also raise "jp-change" with the new value in event.detail. A data grid raises "j
     amPm.className = 'jp-digital-clock__am-pm';
     info.append(date, amPm);
     screen.append(svg, info);
-    const parts = [screen];
-    if (el.dataset.caption) {
-      parts.push(Object.assign(document.createElement('div'), { className: 'jp-digital-clock__caption', textContent: el.dataset.caption }));
-    }
-    el.replaceChildren(...parts);
+    const row = document.createElement('div');
+    row.className = 'jp-digital-clock__caption';
+    const caption = document.createElement('span');
+    const zone = document.createElement('span');
+    zone.className = 'jp-digital-clock__time-zone';
+    row.append(caption, zone);
+    el.replaceChildren(screen, row);
 
     let digits = [], colon = [], built = '', shown = '';
     const addDigit = (x, y, scale, cls) => {
@@ -3379,7 +3428,9 @@ also raise "jp-change" with the new value in event.detail. A data grid raises "j
         const values = [twelve && h < 10 ? null : Math.floor(h / 10), h % 10, Math.floor(d.getMinutes() / 10), d.getMinutes() % 10,
           Math.floor(d.getSeconds() / 10), d.getSeconds() % 10];
         const text = el.dataset.showDate === 'false' ? '' : formatDateIn(d, dateCulture(cultureOf(el)), format);
-        const key = values.join(',') + ampm + text;
+        const captionText = el.dataset.caption || '';
+        const zoneText = el.dataset.showTimeZone === 'true' ? zoneName(el) : '';
+        const key = values.join(',') + ampm + text + '|' + captionText + '|' + zoneText;
         if (key !== shown) {
           shown = key;
           digits.forEach((segments, i) => {
@@ -3388,6 +3439,9 @@ also raise "jp-change" with the new value in event.detail. A data grid raises "j
           });
           date.textContent = text;
           amPm.textContent = ampm;
+          caption.textContent = captionText;
+          zone.textContent = zoneText;
+          row.hidden = !captionText && !zoneText;
         }
         const lit = el.dataset.isRunning === 'false' || reduceMotion.matches || d.getMilliseconds() < 500;
         colon.forEach(c => c.classList.toggle('is-dim', !lit));

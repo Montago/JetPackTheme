@@ -1089,8 +1089,16 @@
                                             </StackPanel>
                                         </Grid>
                                     </Border>
-                                    <TextBlock x:Name="CaptionText" Text="{TemplateBinding Caption}" Margin="4,5,4,0" FontSize="10"
-                                               Foreground="{DynamicResource JetPack.Brushes.Control.Foreground}" />
+                                    <Grid x:Name="CaptionRow" Margin="4,5,4,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{TemplateBinding Caption}" FontSize="10" TextTrimming="CharacterEllipsis"
+                                                   Foreground="{DynamicResource JetPack.Brushes.Control.Foreground}" />
+                                        <TextBlock x:Name="TimeZoneText" Grid.Column="1" Text="{TemplateBinding TimeZoneName}" FontSize="10" Margin="8,0,0,0"
+                                                   Foreground="{DynamicResource JetPack.Brushes.Control.Foreground}" />
+                                    </Grid>
                                 </StackPanel>
                             </Border>
                         </Border>
@@ -1099,12 +1107,23 @@
                         <Trigger Property="ShowDate" Value="False">
                             <Setter TargetName="PART_Date" Property="Visibility" Value="Hidden" />
                         </Trigger>
-                        <Trigger Property="Caption" Value="">
-                            <Setter TargetName="CaptionText" Property="Visibility" Value="Collapsed" />
+                        <Trigger Property="ShowTimeZone" Value="False">
+                            <Setter TargetName="TimeZoneText" Property="Visibility" Value="Collapsed" />
                         </Trigger>
-                        <Trigger Property="Caption" Value="{x:Null}">
-                            <Setter TargetName="CaptionText" Property="Visibility" Value="Collapsed" />
-                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Caption" Value="" />
+                                <Condition Property="ShowTimeZone" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="CaptionRow" Property="Visibility" Value="Collapsed" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Caption" Value="{x:Null}" />
+                                <Condition Property="ShowTimeZone" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="CaptionRow" Property="Visibility" Value="Collapsed" />
+                        </MultiTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
