@@ -82,7 +82,7 @@
             <WrapPanel>
                 <HeaderedContentControl Style="{StaticResource Demo.Column}" Header="AnalogClock · DigitalClock" Tag="jp:AnalogClock · jp:DigitalClock">
                     <StackPanel Orientation="Horizontal" d:Demo.Spacing="16" HorizontalAlignment="Center">
-                        <jp:AnalogClock Caption="JETPACK" />
+                        <jp:AnalogClock Caption="JETPACK" SecondHandMode="Sweep" />
                         <jp:AnalogClock Style="{StaticResource JetPack.Styles.AnalogClock.Light}" AccentBrush="Red" Width="130" SecondHandMode="Sweep" Margin="5,0" />
                         <jp:DigitalClock Caption="JetPack" ShowTimeZone="True" VerticalAlignment="Center" Margin="10,0"/>
                         <jp:DigitalClock Caption="JetPack" ShowTimeZone="True" ShowSeconds="False" VerticalAlignment="Center" TimeZone="Tokyo" />
