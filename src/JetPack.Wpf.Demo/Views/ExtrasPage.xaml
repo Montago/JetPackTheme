@@ -60,6 +60,7 @@
                         <jp:AnalogClock Caption="JETPACK" />
                         <jp:AnalogClock Style="{StaticResource JetPack.Styles.AnalogClock.Light}" SecondHandMode="Sweep" Width="100" Height="100" Margin="5" />
                         <jp:DigitalClock Caption="JetPack" ShowTimeZone="True" HorizontalAlignment="Center" />
+                        <jp:DigitalClock Caption="TimeOffset 5.5" TimeOffset="5.5" ShowTimeZone="True" ShowSeconds="False" HorizontalAlignment="Center" />
                     </StackPanel>
                 </HeaderedContentControl>
 
