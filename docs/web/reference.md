@@ -66,6 +66,8 @@ details and the HTML each one writes. The tag helpers marked * also take `is-ena
 | `jp-progress-ring` * | `jp:ProgressRing` | `is-active` | [Status](status.md#progressring) |
 | `jp-busy-indicator` * | `jp:BusyIndicator` | `is-busy`, `busy-content` | [Status](status.md#busyindicator) |
 | `jp-info-bar` | `jp:InfoBar` | `severity`, `title`, `message`, `is-closable`, `is-open` | [Status](status.md#infobar) |
+| `jp-analog-clock` | `jp:AnalogClock` | `second-hand-mode`, `show-second-hand`, `caption`, `light`, `is-running`, `time`, `time-zone`, `time-offset`, `accent-brush` | [Status](status.md#analogclock) |
+| `jp-digital-clock` | `jp:DigitalClock` | `hour-format`, `show-seconds`, `show-date`, `date-format`, `culture`, `caption`, `show-time-zone`, `is-running`, `time`, `time-zone`, `time-offset`, `accent-brush` | [Status](status.md#digitalclock) |
 
 ## CSS classes
 
@@ -128,6 +130,10 @@ write them in your own markup:
 | `data-sort-value="…"` | a cell of `.jp-data-grid` | the value the column sorts by |
 | `data-jp-hash="true"` | `.jp-tab-control` | keeps the selected tab in the address |
 | `data-busy="true"` | `.jp-busy-indicator` | busy |
+| `data-is-running="false"` + `data-time` | `.jp-analog-clock`, `.jp-digital-clock` | stops the clock at that time |
+| `data-time-zone="Asia/Tokyo"`, `data-time-offset="5.5"` | `.jp-analog-clock`, `.jp-digital-clock` | the time zone of the running clock (see [Status](status.md#time-time-zone-and-accent)) |
+| `data-second-hand-mode`, `data-show-second-hand`, `data-caption` | `.jp-analog-clock` | as the tag helper attributes |
+| `data-hour-format`, `data-show-seconds`, `data-show-date`, `data-show-time-zone`, `data-caption` | `.jp-digital-clock` | as the tag helper attributes |
 | `data-title-bar="light"` / `"texture"` | `.jp-window` | the title bar mode |
 | `data-accent="orange"` | `<html>` or any element | the accent |
 | `data-theme="dark"` | `<html>` or any element | the dark version (see [Light and dark](theming.md#light-and-dark)) |

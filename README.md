@@ -189,7 +189,7 @@ Merging `JetPack.xaml` styles the standard controls; the variants in brackets ar
 | **[Selection][selection]** | [CheckBox][checkbox], [RadioButton][checkbox], [Slider] | [ToggleSwitch], [RangeSlider], [Rating] |
 | **[Lists and data][lists]** | [ListBox], [ListView/GridView][listview], [TreeView], [DataGrid], [Calendar], [ScrollViewer][scrollviewer] ([Thin][scrollviewer-thin]), [ScrollBar][scrollviewer] | [JetPackGrid] |
 | **[Navigation and layout][navigation]** | [TabControl] ([Navigation][tabcontrol-navigation], [Strip][tabcontrol-strip]), [Expander] (Accordion), [GroupBox], [Menu], [ContextMenu][menu], [ToolBar][menu], [StatusBar], [GridSplitter], [Separator][gridsplitter], [ToolTip] | [HamburgerMenu], [Accordion] |
-| **[Progress and status][status]** | [ProgressBar] | [ProgressRing], [BusyIndicator], [InfoBar] |
+| **[Progress and status][status]** | [ProgressBar] | [ProgressRing], [BusyIndicator], [InfoBar], [AnalogClock], [DigitalClock] |
 | **[Typography][typography]** | [TextBlock][text-styles] (Heading1–6 and more) | [JetPackIcon] |
 | **[Helpers][helpers]** | | [ControlHelper] (corner radius and more), [TextBoxHelper] (watermark, clear button), [ScrollViewerHelper], [TabControlHelper] (notch animation, page transitions), [DataGridHelper] (grid settings for row templates) |
 
@@ -251,6 +251,8 @@ Merging `JetPack.xaml` styles the standard controls; the variants in brackets ar
 [gridsplitter]: https://montago.github.io/JetPackTheme/navigation.html#gridsplitter-and-separator
 [tooltip]: https://montago.github.io/JetPackTheme/navigation.html#tooltip
 [status]: https://montago.github.io/JetPackTheme/status.html
+[analogclock]: https://montago.github.io/JetPackTheme/status.html#analogclock
+[digitalclock]: https://montago.github.io/JetPackTheme/status.html#digitalclock
 [progressbar]: https://montago.github.io/JetPackTheme/status.html#progressbar
 [progressring]: https://montago.github.io/JetPackTheme/status.html#progressring
 [busyindicator]: https://montago.github.io/JetPackTheme/status.html#busyindicator

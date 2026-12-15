@@ -326,6 +326,7 @@ variants and building blocks; use them with `Style="{StaticResource ...}"` or as
 | `JetPack.Styles.JetPackGrid.GroupHeader` | `ToggleButton` | Controls.DataGrid.xaml |
 | `JetPack.Styles.JetPackGrid.PagerButton` | `Button` | Controls.DataGrid.xaml |
 | `JetPack.Styles.Accordion.Dark` | `c:Accordion` | Controls.JetPack.xaml |
+| `JetPack.Styles.AnalogClock.Light` | `c:AnalogClock` | Controls.JetPack.xaml |
 | `JetPack.Styles.AutoSuggestBox.Dark` | `c:AutoSuggestBox` | Controls.JetPack.xaml |
 | `JetPack.Styles.BusyIndicator.Dark` | `c:BusyIndicator` | Controls.JetPack.xaml |
 | `JetPack.Styles.Button.Inline` | `ButtonBase` | Controls.JetPack.xaml |

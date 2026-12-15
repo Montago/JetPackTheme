@@ -151,6 +151,10 @@ status.md:
     title: "BusyIndicator"
   - id: "infobar"
     title: "InfoBar"
+  - id: "analogclock"
+    title: "AnalogClock"
+  - id: "digitalclock"
+    title: "DigitalClock"
 theming.md:
   - id: "light-and-dark"
     title: "Light and dark"
@@ -318,6 +322,10 @@ web/status.md:
     title: "BusyIndicator"
   - id: "infobar"
     title: "InfoBar"
+  - id: "analogclock"
+    title: "AnalogClock"
+  - id: "digitalclock"
+    title: "DigitalClock"
 web/theming.md:
   - id: "light-and-dark"
     title: "Light and dark"

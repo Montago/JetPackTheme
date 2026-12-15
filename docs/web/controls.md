@@ -19,7 +19,7 @@ one, behaviour in `jetpack.js`. Native elements get the look from their class (`
 | [Selection](selection.md) | `jp-check-box`, `jp-radio-button`, `jp-toggle-switch`, `jp-slider`, `jp-range-slider`, `jp-rating` |
 | [Lists and data](lists.md) | `jp-list-box`, `jp-list-view`, `jp-tree-view`, `jp-data-grid`, `jp-jetpack-grid`, `jp-calendar`, `jp-scroll-viewer` |
 | [Navigation and layout](navigation.md) | `jp-tab-control` (three looks), `jp-hamburger-menu`, `jp-expander`, `jp-accordion`, `jp-group-box`, `jp-menu`, `jp-context-menu`, `jp-tool-bar`, `jp-status-bar`, `jp-grid-splitter`, `jp-separator`, tool tips |
-| [Progress and status](status.md) | `jp-progress-bar`, `jp-progress-ring`, `jp-busy-indicator`, `jp-info-bar` |
+| [Progress and status](status.md) | `jp-progress-bar`, `jp-progress-ring`, `jp-busy-indicator`, `jp-info-bar`, `jp-analog-clock`, `jp-digital-clock` |
 
 ## On every page
 

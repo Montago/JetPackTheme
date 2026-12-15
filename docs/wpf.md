@@ -31,7 +31,7 @@ Silverlight 4 Application Themes and adds the extra controls a desktop app usual
 | [Selection](selection.md) | `CheckBox`, `RadioButton`, `ToggleSwitch`, `Slider`, `RangeSlider`, `Rating` |
 | [Lists and data](lists.md) | `ListBox`, `ListView`/`GridView`, `TreeView`, `DataGrid`, `JetPackGrid`, `Calendar`, `ScrollViewer`/`ScrollBar` |
 | [Navigation and layout](navigation.md) | `TabControl` (three looks), `HamburgerMenu`, `Expander`, `Accordion`, `GroupBox`, `Menu`, `ContextMenu`, `ToolBar`, `StatusBar`, `GridSplitter`, `Separator`, `ToolTip` |
-| [Progress and status](status.md) | `ProgressBar`, `ProgressRing`, `BusyIndicator`, `InfoBar` |
+| [Progress and status](status.md) | `ProgressBar`, `ProgressRing`, `BusyIndicator`, `InfoBar`, `AnalogClock`, `DigitalClock` |
 
 ## Reference
 
