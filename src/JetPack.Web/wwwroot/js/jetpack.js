@@ -24,7 +24,9 @@ sets up controls added later.
                     .jp-data-grid[data-jp-selection], .jp-tab-control, .jp-slider, .jp-range-slider,
                     .jp-rating[data-jp-input], .jp-calendar, .jp-date-picker, .jp-time-picker,
                     .jp-auto-suggest-box, .jp-search-combo-box, .jp-color-picker, .jp-grid-splitter,
-                    .jp-scroll-viewer--thin, .jp-hamburger-menu, .jp-menu, canvas.jp-vignette
+                    .jp-scroll-viewer--thin, .jp-hamburger-menu, .jp-menu, canvas.jp-vignette,
+                    .jp-analog-clock, .jp-digital-clock
+  Clocks            data-is-running="false" + data-time, data-time-zone, data-second-hand-mode, data-hour-format (see clocks)
   DataGrid          table.jp-data-grid: header click sorts (Shift adds a column), header edge resizes;
                     data-jp-sort="false", data-jp-resize="false", data-sort-value on a cell
   tr[data-href]     a data grid row that opens a page when clicked
@@ -3198,6 +3200,256 @@ also raise "jp-change" with the new value in event.detail. A data grid raises "j
     event.preventDefault();
   });
 
+  /* ================================================================== clocks */
+  /*
+  <span class="jp-analog-clock" data-caption="JETPACK"></span> and <div class="jp-digital-clock"></div>
+  (AnalogClock.cs / DigitalClock in Clocks.cs). The attributes are read on every frame, so a page can
+  change them: data-is-running="false" with data-time="2026-10-27T10:09:36" (or "10:09:36") stops the
+  clock at that time; data-second-hand-mode="StopToGo" | "Sweep" | "Tick", data-show-second-hand="false";
+  data-hour-format="TwelveHour", data-show-seconds="false", data-show-date="false", data-jp-date-format;
+  data-time-zone="Asia/Tokyo" (any IANA id, or "UTC"; the browser's zone when missing) or data-time-offset="2"
+  (hours from UTC, wins) for the running clock; data-show-time-zone="true" shows its name on the digital clock's case.
+  */
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const clocks = new Set();
+  let clockLoop = 0;
+  let clockId = 0;
+
+  function svgEl(name, attrs, parent) {
+    const el = document.createElementNS(SVG_NS, name);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+    parent?.append(el);
+    return el;
+  }
+
+  const zoneFormats = new Map();
+  function zoneFormat(zone) {
+    if (!zoneFormats.has(zone)) {
+      let f = null;
+      try {
+        f = new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric',
+          hour: 'numeric', minute: 'numeric', second: 'numeric' });
+      } catch { /* an unknown zone: the browser's time */ }
+      zoneFormats.set(zone, f);
+    }
+    return zoneFormats.get(zone);
+  }
+
+  /* the wall time in data-time-zone, as a Date whose local fields (getHours ...) hold it */
+  function timeOffset(el) {
+    const hours = parseFloat(el.dataset.timeOffset ?? '');
+    return Number.isFinite(hours) ? hours : null;
+  }
+
+  function zoneNow(el) {
+    const now = new Date();
+    const hours = timeOffset(el);
+    if (hours != null) {
+      const d = new Date(now.getTime() + hours * 3600000);
+      return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds(), d.getUTCMilliseconds());
+    }
+    const f = el.dataset.timeZone && zoneFormat(el.dataset.timeZone);
+    if (!f) return now;
+    const p = {};
+    for (const part of f.formatToParts(now)) p[part.type] = Number(part.value);
+    return new Date(p.year, p.month - 1, p.day, p.hour, p.minute, p.second, now.getMilliseconds());
+  }
+
+  function zoneName(el) {
+    const hours = timeOffset(el);
+    if (hours != null) {
+      const minutes = Math.round(Math.abs(hours) * 60);
+      if (minutes === 0) return 'UTC';
+      return (hours < 0 ? 'UTC-' : 'UTC+') + Math.floor(minutes / 60) + (minutes % 60 ? ':' + String(minutes % 60).padStart(2, '0') : '');
+    }
+    const zone = (el.dataset.timeZone && zoneFormat(el.dataset.timeZone) ? el.dataset.timeZone : '')
+      || Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    return zone.toUpperCase() === 'UTC' ? 'UTC' : zone.replace(/_/g, ' ');
+  }
+
+  function clockTime(el) {
+    if (el.dataset.isRunning !== 'false') return zoneNow(el);
+    const t = el.dataset.time || '';
+    const d = /^\d{1,2}:\d{2}/.test(t) ? new Date(`${new Date().toDateString()} ${t}`) : new Date(t);
+    return Number.isNaN(d.getTime()) ? new Date() : d;
+  }
+
+  function runClocks() {
+    if (clockLoop) return;
+    const step = () => {
+      clockLoop = 0;
+      for (const c of clocks) {
+        if (!c.el.isConnected) clocks.delete(c);
+        else c.draw(clockTime(c.el));
+      }
+      if (clocks.size === 0) return;
+      clockLoop = reduceMotion.matches ? -setTimeout(step, 250) : requestAnimationFrame(step);
+    };
+    step();
+  }
+
+  /* hands are drawn in a 200 × 200 box round (100, 100), as in the WPF template */
+  const HANDS = {
+    hour: 'M95.2,114 L104.8,114 104,50 96,50 Z',
+    minute: 'M96.2,117 L103.8,117 102.9,21 97.1,21 Z',
+    second: 'M99.1,20 L100.9,20 100.9,122 99.1,122 Z',
+  };
+
+  function setUpAnalogClock(el) {
+    const id = 'jp-clock-' + (++clockId);
+    const dial = document.createElement('span');
+    dial.className = 'jp-analog-clock__dial';
+    const svg = svgEl('svg', { viewBox: '6.4 6.4 187.2 187.2', 'aria-hidden': 'true' }); /* the case is the ring at 6.4 */
+    const defs = svgEl('defs', {}, svg);
+    const grad = svgEl('linearGradient', { id, x1: 0, y1: 0, x2: 1, y2: 0 }, defs);
+    const glass = svgEl('linearGradient', { id: id + '-glass', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+    svgEl('stop', { offset: 0, 'stop-color': '#fff', 'stop-opacity': 0.16 }, glass);
+    svgEl('stop', { offset: 1, 'stop-color': '#fff', 'stop-opacity': 0 }, glass);
+    [['0', '#9D9D9E'], ['.45', '#F4F4F5'], ['.55', '#E2E2E4'], ['1', '#A9AAAC']]
+      .forEach(([offset, color]) => svgEl('stop', { offset, 'stop-color': color }, grad));
+    const ticks = svgEl('g', {}, svg);
+    for (let i = 0; i < 60; i++) {
+      const bar = i % 5 === 0;
+      svgEl('rect', bar
+        ? { class: 'jp-analog-clock__tick', x: 97.2, y: 17, width: 5.6, height: 24, transform: `rotate(${i * 6} 100 100)` }
+        : { class: 'jp-analog-clock__tick jp-analog-clock__tick--minute', x: 99.2, y: 17, width: 1.6, height: 7, transform: `rotate(${i * 6} 100 100)` }, ticks);
+    }
+    if (el.dataset.caption) {
+      svgEl('text', { class: 'jp-analog-clock__caption', x: 100, y: 66, 'text-anchor': 'middle' }, svg).textContent = el.dataset.caption;
+      svgEl('rect', { class: 'jp-analog-clock__plate', x: 95, y: 71, width: 10, height: 4, rx: 0.8 }, svg);
+    }
+    const shadows = svgEl('g', { class: 'jp-analog-clock__shadow', transform: 'translate(1.2 2.2)' }, svg);
+    const shadow = Object.fromEntries(Object.entries(HANDS).map(([k, d]) => [k, svgEl('path', { d }, shadows)]));
+    const hand = {
+      hour: svgEl('path', { class: 'jp-analog-clock__hand', d: HANDS.hour, fill: `url(#${id})` }, svg),
+      minute: svgEl('path', { class: 'jp-analog-clock__hand', d: HANDS.minute, fill: `url(#${id})` }, svg),
+      second: svgEl('g', { class: 'jp-analog-clock__second' }, svg),
+    };
+    svgEl('path', { d: HANDS.second + ' M96.8,100 A3.2,3.2 0 1 1 103.2,100 A3.2,3.2 0 1 1 96.8,100 Z' }, hand.second);
+    svgEl('circle', { class: 'jp-analog-clock__pin', cx: 100, cy: 100, r: 1.1 }, hand.second);
+    svgEl('path', { d: 'M20,92 A80,80 0 0 1 180,92 Q100,70 20,92 Z', fill: `url(#${id}-glass)` }, svg);
+    el.replaceChildren(dial, svg);
+
+    const turn = (name, a) => {
+      const t = `rotate(${a.toFixed(2)} 100 100)`;
+      hand[name].setAttribute('transform', t);
+      shadow[name].setAttribute('transform', t);
+    };
+    clocks.add({
+      el,
+      draw(d) {
+        const s = d.getSeconds(), m = d.getMinutes(), ms = d.getMilliseconds();
+        const mode = el.dataset.secondHandMode || 'StopToGo';
+        const moving = el.dataset.isRunning !== 'false' && !reduceMotion.matches;
+        let sa, ma;
+        if (moving && mode === 'StopToGo') {
+          sa = Math.min(1, (s * 1000 + ms) / 58500) * 360;
+          ma = m * 6;
+        } else if (moving && mode === 'Sweep') {
+          sa = (s + ms / 1000) * 6;
+          ma = (m + s / 60) * 6;
+        } else {
+          sa = s * 6;
+          ma = (m + s / 60) * 6;
+        }
+        turn('hour', ((d.getHours() % 12) + m / 60 + s / 3600) * 30);
+        turn('minute', ma);
+        turn('second', sa);
+        const showSecond = el.dataset.showSecondHand !== 'false';
+        hand.second.style.display = shadow.second.style.display = showSecond ? '' : 'none';
+      },
+    });
+    runClocks();
+  }
+
+  /* segments a-g of a digit 50 wide and 90 high, 8 thick (as DigitalClock in Clocks.cs) */
+  const SEGMENTS = (() => {
+    const T = 8, G = 1.6, LH = 42 - 2 * G, LV = 41 - 2 * G;
+    const h = (cx, cy) => [[cx - LH / 2, cy], [cx - LH / 2 + T / 2, cy - T / 2], [cx + LH / 2 - T / 2, cy - T / 2],
+      [cx + LH / 2, cy], [cx + LH / 2 - T / 2, cy + T / 2], [cx - LH / 2 + T / 2, cy + T / 2]];
+    const v = (cx, cy) => [[cx, cy - LV / 2], [cx + T / 2, cy - LV / 2 + T / 2], [cx + T / 2, cy + LV / 2 - T / 2],
+      [cx, cy + LV / 2], [cx - T / 2, cy + LV / 2 - T / 2], [cx - T / 2, cy - LV / 2 + T / 2]];
+    const pts = p => p.map(xy => xy.join(',')).join(' ');
+    return { a: pts(h(25, 4)), b: pts(v(46, 24.5)), c: pts(v(46, 65.5)), d: pts(h(25, 86)), e: pts(v(4, 65.5)), f: pts(v(4, 24.5)), g: pts(h(25, 45)) };
+  })();
+  const DIGIT_MAP = ['abcdef', 'bc', 'abdeg', 'abcdg', 'bcfg', 'acdfg', 'acdefg', 'abc', 'abcdefg', 'abcdfg'];
+
+  function setUpDigitalClock(el) {
+    const screen = document.createElement('div');
+    screen.className = 'jp-digital-clock__screen';
+    const svg = svgEl('svg', { class: 'jp-digital-clock__digits', 'aria-hidden': 'true' });
+    const info = document.createElement('div');
+    info.className = 'jp-digital-clock__info';
+    const date = document.createElement('span');
+    date.className = 'jp-digital-clock__date';
+    const amPm = document.createElement('span');
+    amPm.className = 'jp-digital-clock__am-pm';
+    info.append(date, amPm);
+    screen.append(svg, info);
+    const row = document.createElement('div');
+    row.className = 'jp-digital-clock__caption';
+    const caption = document.createElement('span');
+    const zone = document.createElement('span');
+    zone.className = 'jp-digital-clock__time-zone';
+    row.append(caption, zone);
+    el.replaceChildren(screen, row);
+
+    let digits = [], colon = [], built = '', shown = '';
+    const addDigit = (x, y, scale, cls) => {
+      const g = svgEl('g', { transform: `translate(${x} ${y}) scale(${scale}) skewX(-6)` }, svg);
+      digits.push(Object.entries(SEGMENTS).map(([name, points]) => ({ name, cls, p: svgEl('polygon', { points }, g) })));
+    };
+    const build = seconds => {
+      svg.replaceChildren();
+      digits = [];
+      /* always 332 wide, so the digits are the same size with and without seconds; without, they sit in the middle */
+      svg.setAttribute('viewBox', seconds ? '0 -2 332 94' : '-38 -2 332 94');
+      addDigit(6, 0, 1, 'on');
+      addDigit(64, 0, 1, 'on');
+      colon = [25, 58].map(y => svgEl('rect', { class: 'jp-digital-clock__colon', x: 121, y, width: 8.5, height: 8.5, transform: 'skewX(-6)' }, svg));
+      addDigit(142, 0, 1, 'on');
+      addDigit(200, 0, 1, 'on');
+      if (seconds) {
+        addDigit(264, 41.5, 0.55, 'second');
+        addDigit(297, 41.5, 0.55, 'second');
+      }
+    };
+
+    clocks.add({
+      el,
+      draw(d) {
+        const seconds = el.dataset.showSeconds !== 'false';
+        const twelve = el.dataset.hourFormat === 'TwelveHour';
+        const format = dateFormatOf(el) || 'ddd, d MMM yyyy';
+        if (built !== String(seconds)) { built = String(seconds); shown = ''; build(seconds); }
+        let h = d.getHours();
+        const ampm = twelve ? (h < 12 ? 'AM' : 'PM') : '';
+        if (twelve) h = h % 12 || 12;
+        const values = [twelve && h < 10 ? null : Math.floor(h / 10), h % 10, Math.floor(d.getMinutes() / 10), d.getMinutes() % 10,
+          Math.floor(d.getSeconds() / 10), d.getSeconds() % 10];
+        const text = el.dataset.showDate === 'false' ? '' : formatDateIn(d, dateCulture(cultureOf(el)), format);
+        const captionText = el.dataset.caption || '';
+        const zoneText = el.dataset.showTimeZone === 'true' ? zoneName(el) : '';
+        const key = values.join(',') + ampm + text + '|' + captionText + '|' + zoneText;
+        if (key !== shown) {
+          shown = key;
+          digits.forEach((segments, i) => {
+            const on = values[i] == null ? '' : DIGIT_MAP[values[i]];
+            for (const s of segments) s.p.setAttribute('class', on.includes(s.name) ? 'jp-digital-clock__' + s.cls : 'jp-digital-clock__off');
+          });
+          date.textContent = text;
+          amPm.textContent = ampm;
+          caption.textContent = captionText;
+          zone.textContent = zoneText;
+        }
+        const lit = el.dataset.isRunning === 'false' || reduceMotion.matches || d.getMilliseconds() < 500;
+        colon.forEach(c => c.classList.toggle('is-dim', !lit));
+      },
+    });
+    runClocks();
+  }
+
   /* ================================================================== start */
   function syncInputs() {
     document.querySelectorAll('[data-jp-accent]').forEach(r => { r.checked = r.value === ThemeManager.currentAccent; });
@@ -3220,6 +3472,8 @@ also raise "jp-change" with the new value in event.detail. A data grid raises "j
     ['.jp-hamburger-menu', setUpHamburgerMenu],
     ['.jp-slider, .jp-range-slider', setUpSlider],
     ['.jp-rating[data-jp-input]', setUpRating],
+    ['.jp-analog-clock', setUpAnalogClock],
+    ['.jp-digital-clock', setUpDigitalClock],
     ['.jp-calendar:not(.jp-popup .jp-calendar)', setUpCalendar],
     ['.jp-date-picker', setUpDatePicker],
     ['.jp-time-picker', setUpTimePicker],

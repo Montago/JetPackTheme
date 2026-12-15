@@ -10,7 +10,7 @@ namespace JetPack.Wpf.Samples;
 /// Snapshot support: stops the endless animations (indeterminate progress stripes, ProgressRing) at
 /// their start, so the same page gives the same picture on every run and the documentation pictures
 /// only change when the look changes. Finite animations (a ToggleSwitch knob) are left to finish;
-/// the tab notch and page fade are switched off.
+/// the tab notch and page fade are switched off. Running clocks stop at 10:09:36.
 /// </summary>
 internal static class SnapshotAnimations
 {
@@ -21,6 +21,12 @@ internal static class SnapshotAnimations
         {
             TabControlHelper.SetSelectionAnimation(tabs, TabSelectionAnimation.None);
             TabControlHelper.SetContentTransition(tabs, TabContentTransition.None);
+        }
+
+        foreach (var clock in Descendants(root).OfType<JetPack.Wpf.Controls.ClockBase>().Where(c => c.IsRunning))
+        {
+            clock.IsRunning = false;
+            clock.Time = new DateTime(2026, 10, 27, 10, 9, 36);
         }
 
         foreach (var control in Descendants(root).OfType<Control>())
