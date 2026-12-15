@@ -3403,7 +3403,8 @@ also raise "jp-change" with the new value in event.detail. A data grid raises "j
     const build = seconds => {
       svg.replaceChildren();
       digits = [];
-      svg.setAttribute('viewBox', seconds ? '0 -2 332 94' : '0 -2 256 94');
+      /* always 332 wide, so the digits are the same size with and without seconds; without, they sit in the middle */
+      svg.setAttribute('viewBox', seconds ? '0 -2 332 94' : '-38 -2 332 94');
       addDigit(6, 0, 1, 'on');
       addDigit(64, 0, 1, 'on');
       colon = [25, 58].map(y => svgEl('rect', { class: 'jp-digital-clock__colon', x: 121, y, width: 8.5, height: 8.5, transform: 'skewX(-6)' }, svg));
@@ -3441,7 +3442,6 @@ also raise "jp-change" with the new value in event.detail. A data grid raises "j
           amPm.textContent = ampm;
           caption.textContent = captionText;
           zone.textContent = zoneText;
-          row.hidden = !captionText && !zoneText;
         }
         const lit = el.dataset.isRunning === 'false' || reduceMotion.matches || d.getMilliseconds() < 500;
         colon.forEach(c => c.classList.toggle('is-dim', !lit));

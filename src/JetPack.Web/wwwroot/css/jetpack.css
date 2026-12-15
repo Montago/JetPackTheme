@@ -3200,9 +3200,11 @@ Load this file before Tailwind: the first @layer statement fixes the order of th
   .jp-analog-clock__pin { fill: rgb(0 0 0 / 0.38); }
 
   /* ----------------------------------------------------------- digital clock */
-  /* <div class="jp-digital-clock" data-caption="JetPack"></div>: jetpack.js draws the digits */
+  /* <div class="jp-digital-clock" data-caption="JetPack"></div>: jetpack.js draws the digits. Its height follows
+     the width and always has room for the caption and the time zone; a flex or grid row does not stretch it. */
   .jp-digital-clock {
     display: inline-block;
+    align-self: flex-start;
     box-sizing: border-box;
     width: 230px;
     padding: 6px;
@@ -3230,8 +3232,7 @@ Load this file before Tailwind: the first @layer statement fixes the order of th
   .jp-digital-clock__colon.is-dim { opacity: 0.15; }
   .jp-digital-clock__info { display: flex; justify-content: space-between; gap: 8px; min-height: 13px; margin-top: 5px; color: rgb(255 255 255 / 0.8); }
   .jp-digital-clock__am-pm { color: var(--jp-accent-highlight); }
-  .jp-digital-clock__caption { display: flex; justify-content: space-between; gap: 8px; margin: 5px 4px 0; color: var(--jp-control-foreground); font-size: 10px; }
-  .jp-digital-clock__caption[hidden] { display: none; }
+  .jp-digital-clock__caption { display: flex; justify-content: space-between; gap: 8px; min-height: 13px; margin: 5px 4px 0; color: var(--jp-control-foreground); font-size: 10px; }
   .jp-digital-clock__caption > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .jp-digital-clock__time-zone { flex: none; }
 }

@@ -573,7 +573,7 @@ public class DigitalClock : ClockBase
     public static readonly DependencyProperty CaptionProperty = DependencyProperty.Register(
         nameof(Caption), typeof(string), typeof(DigitalClock), new PropertyMetadata(string.Empty));
 
-    /// <summary>Text on the case under the screen, on the left; the strip is left out when it is empty and ShowTimeZone is false.</summary>
+    /// <summary>Text on the case under the screen, on the left. The strip is there when it is empty too, so clocks line up.</summary>
     public string Caption
     {
         get => (string)GetValue(CaptionProperty);
@@ -615,21 +615,23 @@ public class DigitalClock : ClockBase
             return;
         }
         canvas.Children.Clear();
-        canvas.Width = ShowSeconds ? 332 : 256;
+        // always 332 wide, so the digits are the same size with and without seconds; without, they sit in the middle
+        canvas.Width = 332;
+        var dx = ShowSeconds ? 0 : 38;
         canvas.Height = 94;
-        AddDigit(6, 0, 1, seconds: false);
-        AddDigit(64, 0, 1, seconds: false);
+        AddDigit(6 + dx, 0, 1, seconds: false);
+        AddDigit(64 + dx, 0, 1, seconds: false);
         foreach (var y in new[] { 25.0, 58.0 })
         {
             var dot = new Rectangle { Width = 8.5, Height = 8.5, RenderTransform = new SkewTransform(-6, 0, 0, -y) };
             dot.SetResourceReference(Shape.FillProperty, "JetPack.Brushes.Accent.Highlight");
-            Canvas.SetLeft(dot, 121);
+            Canvas.SetLeft(dot, 121 + dx);
             Canvas.SetTop(dot, y + 2);
             canvas.Children.Add(dot);
             colon.Add(dot);
         }
-        AddDigit(142, 0, 1, seconds: false);
-        AddDigit(200, 0, 1, seconds: false);
+        AddDigit(142 + dx, 0, 1, seconds: false);
+        AddDigit(200 + dx, 0, 1, seconds: false);
         if (ShowSeconds)
         {
             AddDigit(264, 41.5, 0.55, seconds: true);

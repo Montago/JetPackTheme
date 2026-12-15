@@ -1046,8 +1046,10 @@
     </Style>
 
     <!-- ===================== DigitalClock ===================== -->
+    <!-- Its height follows the width (the digits scale) and always has room for Caption and the time zone; it is not stretched. -->
     <Style TargetType="c:DigitalClock">
         <Setter Property="Width" Value="230" />
+        <Setter Property="VerticalAlignment" Value="Top" />
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Foreground" Value="#FFF4F4F5" />
@@ -1089,7 +1091,7 @@
                                             </StackPanel>
                                         </Grid>
                                     </Border>
-                                    <Grid x:Name="CaptionRow" Margin="4,5,4,0">
+                                    <Grid x:Name="CaptionRow" Margin="4,5,4,0" MinHeight="13">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
@@ -1110,20 +1112,6 @@
                         <Trigger Property="ShowTimeZone" Value="False">
                             <Setter TargetName="TimeZoneText" Property="Visibility" Value="Collapsed" />
                         </Trigger>
-                        <MultiTrigger>
-                            <MultiTrigger.Conditions>
-                                <Condition Property="Caption" Value="" />
-                                <Condition Property="ShowTimeZone" Value="False" />
-                            </MultiTrigger.Conditions>
-                            <Setter TargetName="CaptionRow" Property="Visibility" Value="Collapsed" />
-                        </MultiTrigger>
-                        <MultiTrigger>
-                            <MultiTrigger.Conditions>
-                                <Condition Property="Caption" Value="{x:Null}" />
-                                <Condition Property="ShowTimeZone" Value="False" />
-                            </MultiTrigger.Conditions>
-                            <Setter TargetName="CaptionRow" Property="Visibility" Value="Collapsed" />
-                        </MultiTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
