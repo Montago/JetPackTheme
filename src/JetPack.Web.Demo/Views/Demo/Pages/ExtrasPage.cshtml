@@ -45,6 +45,16 @@
             </div>
         </demo-column>
 
+        <demo-column header="AnalogClock · DigitalClock" tag="jp:AnalogClock · jp:DigitalClock">
+            <div class="flex flex-col items-center gap-4">
+                <div class="flex items-end gap-4">
+                    <jp-analog-clock caption="JETPACK" />
+                    <jp-analog-clock light="true" second-hand-mode="Sweep" class="!w-[100px] !h-[100px]" />
+                </div>
+                <jp-digital-clock caption="JetPack" />
+            </div>
+        </demo-column>
+
         <demo-column header="TextBox helpers" tag="TextBoxHelper.Watermark · ClearTextButton">
             <div class="flex flex-col gap-2.5 w-[220px]">
                 <jp-text-box text="Fabrikam, Inc." clear-text-button="true" />

@@ -798,6 +798,20 @@
             </StackPanel>
         </ContentControl>
 
+        <ContentControl Style="{StaticResource Demo.Sample}" Tag="analogclock">
+            <StackPanel Orientation="Horizontal" d:Demo.Spacing="20">
+                <jp:AnalogClock Caption="JETPACK" IsRunning="False" Time="2026-10-27T10:09:36" />
+                <jp:AnalogClock Style="{StaticResource JetPack.Styles.AnalogClock.Light}" IsRunning="False" Time="2026-10-27T10:09:36" Width="100" Height="100" VerticalAlignment="Bottom" />
+            </StackPanel>
+        </ContentControl>
+
+        <ContentControl Style="{StaticResource Demo.Sample}" Tag="digitalclock">
+            <StackPanel Orientation="Horizontal" d:Demo.Spacing="20">
+                <jp:DigitalClock Caption="JetPack" IsRunning="False" Time="2026-10-27T10:09:36" />
+                <jp:DigitalClock HourFormat="TwelveHour" ShowSeconds="False" IsRunning="False" Time="2026-10-27T22:45:00" VerticalAlignment="Top" />
+            </StackPanel>
+        </ContentControl>
+
         <ContentControl Style="{StaticResource Demo.Sample}" Tag="busyindicator">
             <jp:BusyIndicator Width="240" Height="128" IsBusy="True" BusyContent="Loading orders…">
                 <Border Background="{DynamicResource JetPack.Brushes.Panel.Background}" CornerRadius="2.5" Padding="10">

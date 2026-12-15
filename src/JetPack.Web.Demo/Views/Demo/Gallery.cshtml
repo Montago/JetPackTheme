@@ -608,6 +608,20 @@ tools/web_snapshots.py can cut the picture out to docs/screenshots/web/controls/
         </div>
     </div>
 
+    <div class="gallery-sample" data-shot="analogclock">
+        <div class="flex items-end gap-5">
+            <jp-analog-clock caption="JETPACK" is-running="false" time="new DateTime(2026, 10, 27, 10, 9, 36)" />
+            <jp-analog-clock light="true" is-running="false" time="new DateTime(2026, 10, 27, 10, 9, 36)" class="!w-[100px] !h-[100px]" />
+        </div>
+    </div>
+
+    <div class="gallery-sample" data-shot="digitalclock">
+        <div class="flex items-start gap-5">
+            <jp-digital-clock caption="JetPack" is-running="false" time="new DateTime(2026, 10, 27, 10, 9, 36)" />
+            <jp-digital-clock hour-format="TwelveHour" show-seconds="false" is-running="false" time="new DateTime(2026, 10, 27, 22, 45, 0)" />
+        </div>
+    </div>
+
     <div class="gallery-sample" data-shot="busyindicator">
         <jp-busy-indicator is-busy="true" busy-content="Loading orders…" class="w-[240px] h-[128px]">
             <div class="h-full p-2.5 rounded-[2.5px] box-border" style="background: var(--jp-panel-background)">

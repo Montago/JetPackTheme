@@ -5,6 +5,15 @@
   const $ = id => document.getElementById(id);
   const on = (el, name, fn) => el && el.addEventListener(name, fn);
 
+  // ?snapshot (SnapshotAnimations.cs): running clocks stop at 10:09:36, so the pictures stay the same
+  if (document.documentElement.hasAttribute('data-snapshot')) {
+    document.querySelectorAll('.jp-analog-clock, .jp-digital-clock').forEach(c => {
+      if (c.dataset.isRunning === 'false') return;
+      c.dataset.isRunning = 'false';
+      c.dataset.time = '2026-10-27T10:09:36';
+    });
+  }
+
   /* ------------------------------------------------------------ MainWindow */
   const pages = $('Pages');
   const host = document.querySelector('.demo-pages-host');

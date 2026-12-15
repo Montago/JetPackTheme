@@ -55,6 +55,16 @@
                     </StackPanel>
                 </HeaderedContentControl>
 
+                <HeaderedContentControl Style="{StaticResource Demo.Column}" Header="AnalogClock · DigitalClock" Tag="jp:AnalogClock · jp:DigitalClock">
+                    <StackPanel d:Demo.Spacing="16" HorizontalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" d:Demo.Spacing="16" HorizontalAlignment="Center">
+                            <jp:AnalogClock Caption="JETPACK" />
+                            <jp:AnalogClock Style="{StaticResource JetPack.Styles.AnalogClock.Light}" SecondHandMode="Sweep" Width="100" Height="100" VerticalAlignment="Bottom" />
+                        </StackPanel>
+                        <jp:DigitalClock Caption="JetPack" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </HeaderedContentControl>
+
                 <HeaderedContentControl Style="{StaticResource Demo.Column}" Header="TextBox helpers" Tag="TextBoxHelper.Watermark · ClearTextButton">
                     <StackPanel Width="220" d:Demo.Spacing="10">
                         <TextBox Text="Fabrikam, Inc." jp:TextBoxHelper.ClearTextButton="True" />

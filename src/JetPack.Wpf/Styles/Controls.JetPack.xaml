@@ -907,6 +907,221 @@
         </Setter>
     </Style>
 
+    <!-- ===================== AnalogClock ===================== -->
+    <!-- Drawn at 200 × 200 and scaled to the control's size. The dial is the window texture under a
+         wash (Background): dark by default, white in JetPack.Styles.AnalogClock.Light. -->
+    <Style TargetType="c:AnalogClock">
+        <Setter Property="Width" Value="200" />
+        <Setter Property="Height" Value="200" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Background" Value="#70000000" />
+        <Setter Property="Foreground" Value="#FFD9DADD" />
+        <Setter Property="BorderBrush" Value="#FF6A6B6F" />
+        <Setter Property="FontFamily" Value="{DynamicResource JetPack.Fonts.Family}" />
+        <Setter Property="HandBrush">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#FF9D9D9E" Offset="0" />
+                    <GradientStop Color="#FFF4F4F5" Offset="0.45" />
+                    <GradientStop Color="#FFE2E2E4" Offset="0.55" />
+                    <GradientStop Color="#FFA9AAAC" Offset="1" />
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="c:AnalogClock">
+                    <Viewbox>
+                        <Grid Width="200" Height="200">
+                            <!-- shadow and steel bezel -->
+                            <Ellipse Fill="#FF6A6B6F">
+                                <Ellipse.Effect>
+                                    <DropShadowEffect BlurRadius="12" ShadowDepth="4" Direction="270" Opacity="0.5" />
+                                </Ellipse.Effect>
+                            </Ellipse>
+                            <Ellipse>
+                                <Ellipse.Fill>
+                                    <LinearGradientBrush StartPoint="0.15,0" EndPoint="0.85,1">
+                                        <GradientStop Color="#FFFDFDFD" Offset="0" />
+                                        <GradientStop Color="#FF9D9D9E" Offset="0.2" />
+                                        <GradientStop Color="#FFE4E4E6" Offset="0.38" />
+                                        <GradientStop Color="#FF7E7F82" Offset="0.55" />
+                                        <GradientStop Color="#FFF4F4F5" Offset="0.72" />
+                                        <GradientStop Color="#FFA3A4A6" Offset="0.88" />
+                                        <GradientStop Color="#FFFDFDFD" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Ellipse.Fill>
+                            </Ellipse>
+                            <Ellipse Stroke="#59FFFFFF" StrokeThickness="1" Margin="0.5" />
+                            <Ellipse Margin="6.4" Stroke="#30000000" StrokeThickness="1">
+                                <Ellipse.Fill>
+                                    <LinearGradientBrush StartPoint="0.33,0" EndPoint="0.67,1">
+                                        <GradientStop Color="#FFF1F1F1" Offset="0" />
+                                        <GradientStop Color="#FF969696" Offset="0.55" />
+                                        <GradientStop Color="#FFCFCFD1" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Ellipse.Fill>
+                            </Ellipse>
+                            <!-- dial: texture, vignette, wash, sheen, inner shadow -->
+                            <Grid Margin="14">
+                                <Ellipse Fill="{DynamicResource JetPack.Brushes.Window.Ground}" />
+                                <Ellipse Fill="{DynamicResource JetPack.Brushes.Window.Background}" />
+                                <Ellipse>
+                                    <Ellipse.Fill>
+                                        <RadialGradientBrush>
+                                            <GradientStop Color="#00000000" Offset="0.55" />
+                                            <GradientStop Color="#60000000" Offset="1" />
+                                        </RadialGradientBrush>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+                                <Ellipse Fill="{TemplateBinding Background}" />
+                                <Ellipse>
+                                    <Ellipse.Fill>
+                                        <LinearGradientBrush StartPoint="0.33,0" EndPoint="0.67,1">
+                                            <GradientStop Color="#12FFFFFF" Offset="0" />
+                                            <GradientStop Color="#00000000" Offset="0.5" />
+                                            <GradientStop Color="#14000000" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+                                <Ellipse StrokeThickness="4" Margin="-1">
+                                    <Ellipse.Stroke>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#A0000000" Offset="0" />
+                                            <GradientStop Color="#30000000" Offset="0.3" />
+                                            <GradientStop Color="#20000000" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Ellipse.Stroke>
+                                    <Ellipse.Effect>
+                                        <BlurEffect Radius="3" />
+                                    </Ellipse.Effect>
+                                </Ellipse>
+                                <Ellipse Stroke="#FF2E2E30" StrokeThickness="1" />
+                            </Grid>
+                            <Canvas x:Name="PART_Ticks" />
+                            <StackPanel x:Name="CaptionPanel" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,56,0,0">
+                                <TextBlock Text="{TemplateBinding Caption}" Foreground="{TemplateBinding Foreground}" FontSize="11" HorizontalAlignment="Center"
+                                           TextOptions.TextFormattingMode="Ideal" />
+                                <Rectangle Width="10" Height="4" RadiusX="0.8" RadiusY="0.8" Margin="0,2,0,0" Fill="{DynamicResource JetPack.Brushes.Accent.Solid}" />
+                            </StackPanel>
+                            <!-- hand shadows: the light comes from the top left whichever way the hands point -->
+                            <Canvas IsHitTestVisible="False">
+                                <Canvas.RenderTransform>
+                                    <TranslateTransform X="1.2" Y="2.2" />
+                                </Canvas.RenderTransform>
+                                <Path x:Name="PART_HourHandShadow" Fill="#55000000" Data="M95.2,114 L104.8,114 104,50 96,50 Z" />
+                                <Path x:Name="PART_MinuteHandShadow" Fill="#55000000" Data="M96.2,117 L103.8,117 102.9,21 97.1,21 Z" />
+                                <Path x:Name="PART_SecondHandShadow" Fill="#55000000" Data="M99.1,20 L100.9,20 100.9,122 99.1,122 Z" />
+                            </Canvas>
+                            <Canvas>
+                                <Path x:Name="PART_HourHand" Fill="{TemplateBinding HandBrush}" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="0.35"
+                                      Data="M95.2,114 L104.8,114 104,50 96,50 Z" />
+                                <Path x:Name="PART_MinuteHand" Fill="{TemplateBinding HandBrush}" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="0.35"
+                                      Data="M96.2,117 L103.8,117 102.9,21 97.1,21 Z" />
+                                <Canvas x:Name="PART_SecondHand" Width="200" Height="200">
+                                    <Path Fill="{DynamicResource JetPack.Brushes.Accent.Solid}" Data="M99.1,20 L100.9,20 100.9,122 99.1,122 Z M96.8,100 A3.2,3.2 0 1 1 103.2,100 A3.2,3.2 0 1 1 96.8,100 Z" />
+                                    <Ellipse Canvas.Left="98.9" Canvas.Top="98.9" Width="2.2" Height="2.2" Fill="#60000000" />
+                                </Canvas>
+                            </Canvas>
+                            <!-- glass -->
+                            <Path Data="M20,92 A80,80 0 0 1 180,92 Q100,70 20,92 Z" IsHitTestVisible="False">
+                                <Path.Fill>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#29FFFFFF" Offset="0" />
+                                        <GradientStop Color="#00FFFFFF" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Path.Fill>
+                            </Path>
+                        </Grid>
+                    </Viewbox>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Caption" Value="">
+                            <Setter TargetName="CaptionPanel" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Caption" Value="{x:Null}">
+                            <Setter TargetName="CaptionPanel" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- White dial, black indices and hands -->
+    <Style x:Key="JetPack.Styles.AnalogClock.Light" TargetType="c:AnalogClock" BasedOn="{StaticResource {x:Type c:AnalogClock}}">
+        <Setter Property="Background" Value="#D0FFFFFF" />
+        <Setter Property="Foreground" Value="#FF1E1E20" />
+        <Setter Property="HandBrush" Value="#FF1E1E20" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+
+    <!-- ===================== DigitalClock ===================== -->
+    <Style TargetType="c:DigitalClock">
+        <Setter Property="Width" Value="230" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Foreground" Value="#FFF4F4F5" />
+        <Setter Property="Background" Value="{DynamicResource JetPack.Brushes.Control.Background}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource JetPack.Brushes.Control.Border}" />
+        <Setter Property="FontFamily" Value="{DynamicResource JetPack.Fonts.Family}" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="c:DigitalClock">
+                    <Grid>
+                        <Border CornerRadius="6" Background="#FF6A6B6F">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="6" ShadowDepth="3" Direction="270" Opacity="0.45" />
+                            </Border.Effect>
+                        </Border>
+                        <Border CornerRadius="6" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
+                            <Border CornerRadius="5" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource JetPack.Brushes.Control.Highlight}" Padding="6,6,6,6">
+                                <StackPanel>
+                                    <Border CornerRadius="5" BorderThickness="0,0,0,1" BorderBrush="#B0FFFFFF">
+                                        <Grid>
+                                            <Border CornerRadius="4" Background="{DynamicResource JetPack.Brushes.Track.Gradient}" BorderBrush="#FF2E2E30" BorderThickness="1" />
+                                            <Border CornerRadius="4" Margin="1">
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,5" MappingMode="Absolute">
+                                                        <GradientStop Color="#70000000" Offset="0" />
+                                                        <GradientStop Color="#00000000" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
+                                            </Border>
+                                            <StackPanel Margin="10,9,10,6">
+                                                <Viewbox Stretch="Uniform" StretchDirection="Both" HorizontalAlignment="Stretch">
+                                                    <Canvas x:Name="PART_Digits" Width="332" Height="94" />
+                                                </Viewbox>
+                                                <Grid x:Name="DateRow" Margin="0,5,0,0">
+                                                    <TextBlock x:Name="PART_Date" Foreground="#CCFFFFFF" />
+                                                    <TextBlock x:Name="PART_AmPm" HorizontalAlignment="Right" Foreground="{DynamicResource JetPack.Brushes.Accent.Highlight}" />
+                                                </Grid>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                    <TextBlock x:Name="CaptionText" Text="{TemplateBinding Caption}" Margin="4,5,4,0" FontSize="10"
+                                               Foreground="{DynamicResource JetPack.Brushes.Control.Foreground}" />
+                                </StackPanel>
+                            </Border>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="ShowDate" Value="False">
+                            <Setter TargetName="PART_Date" Property="Visibility" Value="Hidden" />
+                        </Trigger>
+                        <Trigger Property="Caption" Value="">
+                            <Setter TargetName="CaptionText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Caption" Value="{x:Null}">
+                            <Setter TargetName="CaptionText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- ===================== TimePicker ===================== -->
     <Style TargetType="c:TimePicker">
         <Setter Property="SnapsToDevicePixels" Value="True" />
