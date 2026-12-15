@@ -134,3 +134,75 @@ inside the tag helper goes to the right as actions, and the × hides the bar.
 
 Closing hides the bar (`hidden`) and raises `jp-close` on it. `data-jp-dismiss` on any button in the
 bar does the same. To show it again, remove `hidden`.
+
+## AnalogClock
+
+![AnalogClock](../screenshots/web/controls/analogclock.png)
+
+`jp-analog-clock` is the station clock of `jp:AnalogClock`: a steel ring, the textured dial, bar
+indices, steel hands and a second hand in the accent colour. It is 200 × 200 unless the page sets
+another size. `light="true"` (`jp-analog-clock--light`) is `AnalogClock.Light`.
+
+```cshtml
+<jp-analog-clock caption="JETPACK" />
+<jp-analog-clock light="true" accent-brush="#E30613" second-hand-mode="Sweep" class="!w-[100px] !h-[100px]" />
+```
+
+```html
+<span class="jp-analog-clock" role="img" aria-label="Clock" data-caption="JETPACK"></span>
+<span class="jp-analog-clock jp-analog-clock--light" role="img" aria-label="Clock"
+      data-second-hand-mode="Sweep" style="--jp-clock-accent: #E30613"></span>
+```
+
+| Attribute | Default | Description |
+| --- | --- | --- |
+| `second-hand-mode` | `StopToGo` | `StopToGo` (round in 58.5 s, a wait at twelve, then the minute hand jumps), `Sweep` or `Tick` |
+| `show-second-hand` | `true` | |
+| `caption` | | text on the dial, with the accent plate under it |
+| `light` | `false` | the white dial with black hands |
+
+`jetpack.js` draws the dial and the hands into the element. With `prefers-reduced-motion` the second
+hand jumps once a second. The attributes both clocks share are under
+[Time, time zone and accent](#time-time-zone-and-accent).
+
+## DigitalClock
+
+![DigitalClock](../screenshots/web/controls/digitalclock.png)
+
+`jp-digital-clock` shows seven-segment digits on a dark screen in a raised case, the seconds and the
+blinking colon in the accent highlight, and the date underneath. The strip under the screen has the
+caption on the left and, with `show-time-zone`, the time zone on the right. It is 230 px wide; its
+height follows the width, and a flex or grid row does not stretch it.
+
+```cshtml
+<jp-digital-clock caption="JetPack" show-time-zone="true" />
+<jp-digital-clock hour-format="TwelveHour" show-seconds="false" time-zone="NewYork" show-time-zone="true" />
+```
+
+```html
+<div class="jp-digital-clock" role="img" aria-label="Clock" data-caption="JetPack" data-show-time-zone="true"></div>
+```
+
+| Attribute | Default | Description |
+| --- | --- | --- |
+| `hour-format` | `TwentyFourHour` | `TwelveHour` shows AM or PM beside the date |
+| `show-seconds` | `true` | without seconds the digits keep their size and sit in the middle |
+| `show-date` | `true` | |
+| `date-format` | `ddd, d MMM yyyy` | a .NET date format (`data-jp-date-format`) |
+| `culture` | the browser's | the culture of the day and month names (`da-DK`) |
+| `caption` | | text on the case, left under the screen |
+| `show-time-zone` | `false` | the time zone's name on the case, right under the screen |
+
+### Time, time zone and accent
+
+| Attribute | Data attribute | Description |
+| --- | --- | --- |
+| `is-running` | `data-is-running="false"` | `false` stops the clock at `time` |
+| `time` | `data-time` | C#: `time="new DateTime(2026, 10, 27, 10, 9, 36)"`; in HTML `2026-10-27T10:09:36` or `10:09:36` |
+| `time-zone` | `data-time-zone` | `ClockTimeZone`: `Local` (the browser's, the default), `Utc` or a city (`Tokyo`). The data attribute takes any IANA id (`Asia/Kathmandu`). |
+| `time-offset` | `data-time-offset` | hours from UTC (`5.5`) without summer time; wins over the time zone and reads `UTC+5:30` |
+| `accent-brush` | `--jp-clock-accent` | a CSS colour for the second hand and plate, the seconds, colon and AM/PM; the theme's accent when empty |
+
+`jetpack.js` reads the data attributes on every frame, so a page can change them from script (stop a
+clock, set its time, move it to another zone). `--jp-clock-accent` can also be set on any element
+round the clocks to colour all of them.
