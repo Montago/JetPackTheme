@@ -3253,7 +3253,7 @@ also raise "jp-change" with the new value in event.detail. A data grid raises "j
     const id = 'jp-clock-' + (++clockId);
     const dial = document.createElement('span');
     dial.className = 'jp-analog-clock__dial';
-    const svg = svgEl('svg', { viewBox: '0 0 200 200', 'aria-hidden': 'true' });
+    const svg = svgEl('svg', { viewBox: '6.4 6.4 187.2 187.2', 'aria-hidden': 'true' }); /* the case is the ring at 6.4 */
     const defs = svgEl('defs', {}, svg);
     const grad = svgEl('linearGradient', { id, x1: 0, y1: 0, x2: 1, y2: 0 }, defs);
     const glass = svgEl('linearGradient', { id: id + '-glass', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);

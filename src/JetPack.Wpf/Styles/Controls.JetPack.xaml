@@ -933,27 +933,15 @@
             <Setter.Value>
                 <ControlTemplate TargetType="c:AnalogClock">
                     <Viewbox>
-                        <Grid Width="200" Height="200">
-                            <!-- shadow and steel bezel -->
-                            <Ellipse Fill="#FF6A6B6F">
+                        <!-- the case is the 187.2 px ring around the 200 px drawing; the Viewbox scales it to the control -->
+                        <Grid Width="187.2" Height="187.2">
+                        <Grid Width="200" Height="200" Margin="-6.4">
+                            <!-- shadow and steel ring -->
+                            <Ellipse Margin="6.4" Fill="#FF6A6B6F">
                                 <Ellipse.Effect>
                                     <DropShadowEffect BlurRadius="12" ShadowDepth="4" Direction="270" Opacity="0.5" />
                                 </Ellipse.Effect>
                             </Ellipse>
-                            <Ellipse>
-                                <Ellipse.Fill>
-                                    <LinearGradientBrush StartPoint="0.15,0" EndPoint="0.85,1">
-                                        <GradientStop Color="#FFFDFDFD" Offset="0" />
-                                        <GradientStop Color="#FF9D9D9E" Offset="0.2" />
-                                        <GradientStop Color="#FFE4E4E6" Offset="0.38" />
-                                        <GradientStop Color="#FF7E7F82" Offset="0.55" />
-                                        <GradientStop Color="#FFF4F4F5" Offset="0.72" />
-                                        <GradientStop Color="#FFA3A4A6" Offset="0.88" />
-                                        <GradientStop Color="#FFFDFDFD" Offset="1" />
-                                    </LinearGradientBrush>
-                                </Ellipse.Fill>
-                            </Ellipse>
-                            <Ellipse Stroke="#59FFFFFF" StrokeThickness="1" Margin="0.5" />
                             <Ellipse Margin="6.4" Stroke="#30000000" StrokeThickness="1">
                                 <Ellipse.Fill>
                                     <LinearGradientBrush StartPoint="0.33,0" EndPoint="0.67,1">
@@ -1033,6 +1021,7 @@
                                     </LinearGradientBrush>
                                 </Path.Fill>
                             </Path>
+                        </Grid>
                         </Grid>
                     </Viewbox>
                     <ControlTemplate.Triggers>
