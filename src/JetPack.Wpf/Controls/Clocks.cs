@@ -127,6 +127,20 @@ public abstract class ClockBase : Control
         set => SetValue(IsRunningProperty, value);
     }
 
+    public static readonly DependencyProperty AccentBrushProperty = DependencyProperty.Register(
+        nameof(AccentBrush), typeof(Brush), typeof(ClockBase), new PropertyMetadata(null));
+
+    /// <summary>
+    /// The accent of the clock: the second hand and the plate under the caption (AnalogClock), the seconds, the
+    /// colon and AM/PM (DigitalClock). The styles set the theme's accent (Accent.Solid, Accent.Highlight); set
+    /// a brush of your own to override it.
+    /// </summary>
+    public Brush? AccentBrush
+    {
+        get => (Brush?)GetValue(AccentBrushProperty);
+        set => SetValue(AccentBrushProperty, value);
+    }
+
     public static readonly DependencyProperty TimeZoneProperty = DependencyProperty.Register(
         nameof(TimeZone), typeof(ClockTimeZone), typeof(ClockBase), new PropertyMetadata(ClockTimeZone.Local, (d, _) => ((ClockBase)d).OnTimeZoneChanged()));
 
@@ -624,7 +638,7 @@ public class DigitalClock : ClockBase
         foreach (var y in new[] { 25.0, 58.0 })
         {
             var dot = new Rectangle { Width = 8.5, Height = 8.5, RenderTransform = new SkewTransform(-6, 0, 0, -y) };
-            dot.SetResourceReference(Shape.FillProperty, "JetPack.Brushes.Accent.Highlight");
+            dot.SetBinding(Shape.FillProperty, new Binding(nameof(AccentBrush)) { Source = this });
             Canvas.SetLeft(dot, 121 + dx);
             Canvas.SetTop(dot, y + 2);
             canvas.Children.Add(dot);
@@ -689,7 +703,7 @@ public class DigitalClock : ClockBase
                     }
                     else if (p.Tag is true)
                     {
-                        p.SetResourceReference(Shape.FillProperty, "JetPack.Brushes.Accent.Highlight");
+                        p.SetBinding(Shape.FillProperty, new Binding(nameof(AccentBrush)) { Source = this });
                     }
                     else
                     {

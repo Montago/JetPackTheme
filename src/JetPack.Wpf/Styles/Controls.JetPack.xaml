@@ -917,6 +917,7 @@
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Background" Value="#70000000" />
         <Setter Property="Foreground" Value="#FFD9DADD" />
+        <Setter Property="AccentBrush" Value="{DynamicResource JetPack.Brushes.Accent.Solid}" />
         <Setter Property="BorderBrush" Value="#FF6A6B6F" />
         <Setter Property="FontFamily" Value="{DynamicResource JetPack.Fonts.Family}" />
         <Setter Property="HandBrush">
@@ -991,7 +992,7 @@
                             <StackPanel x:Name="CaptionPanel" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,56,0,0">
                                 <TextBlock Text="{TemplateBinding Caption}" Foreground="{TemplateBinding Foreground}" FontSize="11" HorizontalAlignment="Center"
                                            TextOptions.TextFormattingMode="Ideal" />
-                                <Rectangle Width="10" Height="4" RadiusX="0.8" RadiusY="0.8" Margin="0,2,0,0" Fill="{DynamicResource JetPack.Brushes.Accent.Solid}" />
+                                <Rectangle Width="10" Height="4" RadiusX="0.8" RadiusY="0.8" Margin="0,2,0,0" Fill="{TemplateBinding AccentBrush}" />
                             </StackPanel>
                             <!-- hand shadows: the light comes from the top left whichever way the hands point -->
                             <Canvas IsHitTestVisible="False">
@@ -1008,7 +1009,7 @@
                                 <Path x:Name="PART_MinuteHand" Fill="{TemplateBinding HandBrush}" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="0.35"
                                       Data="M96.2,117 L103.8,117 102.9,21 97.1,21 Z" />
                                 <Canvas x:Name="PART_SecondHand" Width="200" Height="200">
-                                    <Path Fill="{DynamicResource JetPack.Brushes.Accent.Solid}" Data="M99.1,20 L100.9,20 100.9,122 99.1,122 Z M96.8,100 A3.2,3.2 0 1 1 103.2,100 A3.2,3.2 0 1 1 96.8,100 Z" />
+                                    <Path Fill="{TemplateBinding AccentBrush}" Data="M99.1,20 L100.9,20 100.9,122 99.1,122 Z M96.8,100 A3.2,3.2 0 1 1 103.2,100 A3.2,3.2 0 1 1 96.8,100 Z" />
                                     <Ellipse Canvas.Left="98.9" Canvas.Top="98.9" Width="2.2" Height="2.2" Fill="#60000000" />
                                 </Canvas>
                             </Canvas>
@@ -1053,6 +1054,7 @@
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Foreground" Value="#FFF4F4F5" />
+        <Setter Property="AccentBrush" Value="{DynamicResource JetPack.Brushes.Accent.Highlight}" />
         <Setter Property="Background" Value="{DynamicResource JetPack.Brushes.Control.Background}" />
         <Setter Property="BorderBrush" Value="{DynamicResource JetPack.Brushes.Control.Border}" />
         <Setter Property="FontFamily" Value="{DynamicResource JetPack.Fonts.Family}" />
@@ -1086,7 +1088,7 @@
                                                 </Viewbox>
                                                 <Grid x:Name="DateRow" Margin="0,5,0,0">
                                                     <TextBlock x:Name="PART_Date" Foreground="#CCFFFFFF" />
-                                                    <TextBlock x:Name="PART_AmPm" HorizontalAlignment="Right" Foreground="{DynamicResource JetPack.Brushes.Accent.Highlight}" />
+                                                    <TextBlock x:Name="PART_AmPm" HorizontalAlignment="Right" Foreground="{TemplateBinding AccentBrush}" />
                                                 </Grid>
                                             </StackPanel>
                                         </Grid>

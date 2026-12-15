@@ -801,14 +801,14 @@
         <ContentControl Style="{StaticResource Demo.Sample}" Tag="analogclock">
             <StackPanel Orientation="Horizontal" d:Demo.Spacing="20">
                 <jp:AnalogClock Caption="JETPACK" IsRunning="False" Time="2026-10-27T10:09:36" />
-                <jp:AnalogClock Style="{StaticResource JetPack.Styles.AnalogClock.Light}" IsRunning="False" Time="2026-10-27T10:09:36" Width="100" Height="100" VerticalAlignment="Bottom" />
+                <jp:AnalogClock Style="{StaticResource JetPack.Styles.AnalogClock.Light}" AccentBrush="#E30613" IsRunning="False" Time="2026-10-27T10:09:36" Width="100" Height="100" VerticalAlignment="Bottom" />
             </StackPanel>
         </ContentControl>
 
         <ContentControl Style="{StaticResource Demo.Sample}" Tag="digitalclock">
             <StackPanel Orientation="Horizontal" d:Demo.Spacing="20">
                 <jp:DigitalClock Caption="JetPack" TimeZone="Copenhagen" ShowTimeZone="True" IsRunning="False" Time="2026-10-27T10:09:36" />
-                <jp:DigitalClock HourFormat="TwelveHour" ShowSeconds="False" TimeZone="NewYork" ShowTimeZone="True" IsRunning="False" Time="2026-10-27T22:45:00" VerticalAlignment="Top" />
+                <jp:DigitalClock HourFormat="TwelveHour" ShowSeconds="False" TimeZone="NewYork" ShowTimeZone="True" AccentBrush="#FF5A4A" IsRunning="False" Time="2026-10-27T22:45:00" VerticalAlignment="Top" />
             </StackPanel>
         </ContentControl>
 

@@ -222,7 +222,8 @@
 
   /* ------------------------------------------------------------ analog clock */
   /* <span class="jp-analog-clock" data-caption="JETPACK"></span>: jetpack.js draws the dial and the hands.
-     --light is JetPack.Styles.AnalogClock.Light. 200 × 200 unless the page sets another size. */
+     --light is JetPack.Styles.AnalogClock.Light. 200 × 200 unless the page sets another size.
+     --jp-clock-accent (AccentBrush), on the clock or any element round it, overrides the accent of both clocks. */
   .jp-analog-clock {
     --jp-clock-wash: rgb(0 0 0 / 0.44);
     --jp-clock-ink: #D9DADD;
@@ -257,11 +258,11 @@
   .jp-analog-clock__tick { fill: var(--jp-clock-ink); }
   .jp-analog-clock__tick--minute { opacity: 0.9; }
   .jp-analog-clock__caption { fill: var(--jp-clock-ink); font-family: var(--jp-font-family); font-size: 11px; }
-  .jp-analog-clock__plate { fill: var(--jp-accent-solid); }
+  .jp-analog-clock__plate { fill: var(--jp-clock-accent, var(--jp-accent-solid)); }
   .jp-analog-clock__shadow { fill: rgb(0 0 0 / 0.333); }
   .jp-analog-clock__hand { stroke: var(--jp-clock-edge); stroke-width: 0.35; }
   .jp-analog-clock--light .jp-analog-clock__hand { fill: #1E1E20; }
-  .jp-analog-clock__second { fill: var(--jp-accent-solid); }
+  .jp-analog-clock__second { fill: var(--jp-clock-accent, var(--jp-accent-solid)); }
   .jp-analog-clock__pin { fill: rgb(0 0 0 / 0.38); }
 
   /* ----------------------------------------------------------- digital clock */
@@ -293,10 +294,10 @@
   .jp-digital-clock__digits { display: block; width: 100%; height: auto; overflow: visible; }
   .jp-digital-clock__off { fill: rgb(255 255 255 / 0.055); }
   .jp-digital-clock__on { fill: #F4F4F5; }
-  .jp-digital-clock__second, .jp-digital-clock__colon { fill: var(--jp-accent-highlight); }
+  .jp-digital-clock__second, .jp-digital-clock__colon { fill: var(--jp-clock-accent, var(--jp-accent-highlight)); }
   .jp-digital-clock__colon.is-dim { opacity: 0.15; }
   .jp-digital-clock__info { display: flex; justify-content: space-between; gap: 8px; min-height: 13px; margin-top: 5px; color: rgb(255 255 255 / 0.8); }
-  .jp-digital-clock__am-pm { color: var(--jp-accent-highlight); }
+  .jp-digital-clock__am-pm { color: var(--jp-clock-accent, var(--jp-accent-highlight)); }
   .jp-digital-clock__caption { display: flex; justify-content: space-between; gap: 8px; min-height: 13px; margin: 5px 4px 0; color: var(--jp-control-foreground); font-size: 10px; }
   .jp-digital-clock__caption > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .jp-digital-clock__time-zone { flex: none; }

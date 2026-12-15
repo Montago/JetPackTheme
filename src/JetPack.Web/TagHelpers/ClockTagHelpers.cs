@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace JetPack.Web.TagHelpers;
@@ -83,8 +84,12 @@ public enum ClockTimeZone
 }
 
 /// <summary>The properties of both clocks: the time shown, and whether it follows the browser's clock.</summary>
-public abstract class ClockTagHelper : JetPackTagHelper
+public abstract partial class ClockTagHelper : JetPackTagHelper
 {
+    /* a colour and nothing more: no ; { } or quotes that could end the declaration */
+    [GeneratedRegex(@"^[#\w\s(),.%/+-]+$")]
+    private static partial Regex SafeColor();
+
     /// <summary>IsRunning="false": the clock stands still at <see cref="Time"/> (C#: time="new DateTime(…)").</summary>
     public bool IsRunning { get; set; } = true;
 
@@ -95,6 +100,13 @@ public abstract class ClockTagHelper : JetPackTagHelper
 
     /// <summary>The time zone of the running clock: Local (the browser's, the default), Utc or a city.</summary>
     public ClockTimeZone TimeZone { get; set; }
+
+    /// <summary>
+    /// A CSS colour ("#E30613", "rgb(227 6 19)", "var(--brand)") for the second hand and the caption plate
+    /// (AnalogClock) or the seconds, the colon and AM/PM (DigitalClock); the theme's accent when empty. It sets
+    /// --jp-clock-accent, which a page can also set on any element round the clocks.
+    /// </summary>
+    public string? AccentBrush { get; set; }
 
     /// <summary>Hours from UTC (2, -5, 5.5) without summer time; wins over <see cref="TimeZone"/>. The name reads "UTC+2".</summary>
     public double? TimeOffset { get; set; }
@@ -168,6 +180,11 @@ public abstract class ClockTagHelper : JetPackTagHelper
         if (!string.IsNullOrEmpty(Caption))
         {
             output.Attributes.SetAttribute("data-caption", Caption);
+        }
+        if (!string.IsNullOrWhiteSpace(AccentBrush) && SafeColor().IsMatch(AccentBrush))
+        {
+            var style = output.Attributes["style"]?.Value?.ToString()?.Trim().TrimEnd(';');
+            output.Attributes.SetAttribute("style", (string.IsNullOrEmpty(style) ? "" : style + "; ") + "--jp-clock-accent: " + AccentBrush.Trim());
         }
         if (TimeOffset is { } hours)
         {
