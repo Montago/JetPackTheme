@@ -45,15 +45,6 @@
             </div>
         </demo-column>
 
-        <demo-column header="AnalogClock · DigitalClock" tag="jp:AnalogClock · jp:DigitalClock">
-            <div class="flex items-center gap-4">
-                <jp-analog-clock caption="JETPACK" />
-                <jp-analog-clock light="true" second-hand-mode="Sweep" class="!w-[100px] !h-[100px] m-[5px]" />
-                <jp-digital-clock caption="JetPack" show-time-zone="true" />
-                <jp-digital-clock caption="TimeOffset 5.5" time-offset="5.5" show-time-zone="true" show-seconds="false" />
-            </div>
-        </demo-column>
-
         <demo-column header="TextBox helpers" tag="TextBoxHelper.Watermark · ClearTextButton">
             <div class="flex flex-col gap-2.5 w-[220px]">
                 <jp-text-box text="Fabrikam, Inc." clear-text-button="true" />
@@ -70,6 +61,18 @@
                 <jp-search-combo-box items="DemoData.CarBrands" filter-mode="StartsWith" selected-item="@("Volvo")" />
                 <jp-search-combo-box items="DemoData.CarBrands" selected-item="@("Audi")" is-enabled="false" />
                 <span class="demo-state">Open it and click, or type to filter. Up/Down move, Tab or Enter picks the highlighted item.</span>
+            </div>
+        </demo-column>
+    </div>
+
+    <div class="demo-row">
+        <demo-column header="AnalogClock · DigitalClock" tag="jp:AnalogClock · jp:DigitalClock">
+            <div class="flex items-center gap-4">
+                <jp-analog-clock caption="JETPACK" />
+                <jp-analog-clock light="true" accent-brush="#E30613" second-hand-mode="Sweep" class="!w-[100px] !h-[100px] m-[5px]" />
+                <jp-digital-clock caption="JetPack" show-time-zone="true" class="!self-center" />
+                <jp-digital-clock caption="TimeOffset 5.5" time-offset="5.5" show-time-zone="true" show-seconds="false" class="!self-center" />
+                <jp-digital-clock caption="JetPack" show-time-zone="true" time-zone="Tokyo" class="!self-center ml-[10px]" />
             </div>
         </demo-column>
     </div>
